@@ -146,6 +146,10 @@ chat history if not already.
         // Threads are used to prevent the program from crashing. 
         networkThread = std::thread([this, serverPortInfo]() {
             try {
+                // The resolver returns an endpoint object for connection operations. 
+                /* io_context is the core execution engine that manages asynchronous networking operations. 
+                   It connects your C++ program to the networking hardware on your operating system. 
+                */
                 boost::asio::ip::tcp::resolver resolver(io_context);
                 endpoints = resolver.resolve(serverPortInfo.ipAddress.ToStdString(), std::to_string(serverPortInfo.port));
 

@@ -159,10 +159,17 @@ chat history if not already.
                 // This means that pointer management is safer and automatically managed. 
                 // make_shared makes it so that it is thread safe. Shared_ptr shares ownership of an object and keeps a reference count.
                 auto newSocket = std::make_shared<tcp::socket>(io_context);
+                // Allows the connection to be set. NewSocket is basically the telephone, and endpoints is the phone number.
+                // A socket is a software endpoint that lets two programs communicate over a network. 
                 boost::asio::connect(*newSocket, endpoints);
 
                 {
+                    // prevents two threads from accessing and modifying the same shared data at the same time. 
+                    // std::lock_guard is an automatic wrapper that locks the mutex at creation and unlocks it when it goes out of scope.
+                    // prevents the data race bug. 
+                    // lock_guard helps manage the lock automatically because it is easy to forget mutex.lock() and mutex.unlock(); 
                     std::lock_guard<std::mutex> lock(socketsMutex);
+                    // pushes the newly created socket into the list or vector of sockets. 
                     sockets.push_back(newSocket);
                 }
 

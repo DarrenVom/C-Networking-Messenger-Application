@@ -153,6 +153,11 @@ chat history if not already.
                 boost::asio::ip::tcp::resolver resolver(io_context);
                 endpoints = resolver.resolve(serverPortInfo.ipAddress.ToStdString(), std::to_string(serverPortInfo.port));
 
+                // constructs a socket and registers it with io_context so the event loop can monitor incoming and outgoing data.
+                // std::make_shared allocates the socket in dynamic memory (heap) and wraps it in a smart pointer.
+                // Smart pointers are wrappers around pointers that automatically controls the lifetime of dynamically allocated memory.
+                // This means that pointer management is safer and automatically managed. 
+                // make_shared makes it so that it is thread safe. Shared_ptr shares ownership of an object and keeps a reference count.
                 auto newSocket = std::make_shared<tcp::socket>(io_context);
                 boost::asio::connect(*newSocket, endpoints);
 

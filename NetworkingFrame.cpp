@@ -61,10 +61,15 @@ void NetworkingFrame::onTreeItemSelected( wxTreeEvent& event )
         }
 
     }
+/* This function prompts the user to enter the IP and port to host or join. It also assesses the input if it's valid or not.
+The IP and Port are extracted from user input and put into their respective variables. The function calls on the file 
+manipulative properties of the fileManipulation object to create a folder containing information about nicknames and 
+chat history if not already. 
+*/
 
     void NetworkingFrame::addTreeNode(wxCommandEvent& event)
     {
-        wxString newNodeText = wxGetTextFromUser("Enter the local IP address of your host or client:", "Add Node");
+        wxString newNodeText = wxGetTextFromUser("Enter the local IP address of your host.", "Add Node");
         if (!newNodeText.IsEmpty())
         {
             wxTreeItemId rootId = m_treeCtrl2->GetRootItem();
@@ -74,7 +79,7 @@ void NetworkingFrame::onTreeItemSelected( wxTreeEvent& event )
                 m_chatHistory->AppendText("Invalid format. Please include a port using 'IP:port' (e.g., 127.0.0.1:8080)\n");
                 return;
             }
-
+    
             wxString ipStr = newNodeText.Left(colonPos);
             wxString portStr = newNodeText.Mid(colonPos + 1);
 
@@ -85,6 +90,7 @@ void NetworkingFrame::onTreeItemSelected( wxTreeEvent& event )
             }
 
             wxTreeItemIdValue cookie;
+            // this for-loop loops through the children of the tree and checks if the endpoint already exists in the list of connections. 
             for (wxTreeItemId child = m_treeCtrl2->GetFirstChild(rootId, cookie);
                     child.IsOk();
                     child = m_treeCtrl2->GetNextChild(rootId, cookie))
@@ -95,7 +101,7 @@ void NetworkingFrame::onTreeItemSelected( wxTreeEvent& event )
                         return;
                     }
                 }
-
+            // checks to see if a nickname is saved for the endpoint and makes display changes accordingly. 
             std::string savedNickname = fileManip.loadNickname(newNodeText.ToStdString());
             wxString displayLabel = savedNickname.empty()
                 ? newNodeText

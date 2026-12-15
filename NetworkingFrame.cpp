@@ -39,6 +39,12 @@ Frame( parent )
 
 }
 
+/* This function gets the itemID from the event passed as an argument and assesses whether the 
+item ID is valid. It also checks if the itemId of the event is the same as the root item hidden by default. 
+Endpoint information is gathered and converted to a string and displayed. The file manipulation class sets
+the working directory. Chat history is also cleared to make room for the new working directory information. 
+
+*/
 void NetworkingFrame::onTreeItemSelected( wxTreeEvent& event )
     {
         wxTreeItemId itemId = event.GetItem();
@@ -47,11 +53,11 @@ void NetworkingFrame::onTreeItemSelected( wxTreeEvent& event )
         //std::string ipPort = m_treeCtrl2->GetItemText(itemId).ToStdString();
         std::string ipPort = getNodeIpPort(itemId).ToStdString();
 
-        m_chatTarget->SetLabel(m_treeCtrl2->GetItemText(itemId));
-        fileManip.setRoom(ipPort);
-        m_chatHistory->Clear();
+        m_chatTarget->SetLabel(m_treeCtrl2->GetItemText(itemId)); // displays the target IP and Port
+        fileManip.setRoom(ipPort); // sets the directory to pull data related to the IP and Port
+        m_chatHistory->Clear(); // the chat history box is cleared to pull information related to IP and port 
         for (const std::string& line : fileManip.loadAllLines()) {
-            m_chatHistory->AppendText(wxString::FromUTF8(line) + "\n");
+            m_chatHistory->AppendText(wxString::FromUTF8(line) + "\n"); //Chat history is appended to history box. 
         }
 
     }

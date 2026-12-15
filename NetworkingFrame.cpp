@@ -172,7 +172,10 @@ chat history if not already.
                     // pushes the newly created socket into the list or vector of sockets. 
                     sockets.push_back(newSocket);
                 }
-
+                // schedules a function or lambda to run asynchronously on the main UI/event thread as soon as the current event loop is done.
+                // It helps update the graphical user interface from a background networking thread without crashing the program. 
+                // GUI frameworks are generally not thread safe. Only the main thread is allowed to modify or update changes to the GUI.
+                // This sends a task onto the main UI thread's inbox. 
                 CallAfter([this, serverPortInfo]() {
                     m_chatHistory->AppendText("Successfully connected to: " + serverPortInfo.ipPortString + "\n");
                     m_connectButton->Show();

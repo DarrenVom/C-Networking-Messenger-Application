@@ -113,7 +113,7 @@ chat history if not already.
             fileManip.makeFolder(newNodeText.ToStdString());
         } 
     }
-
+    // This function removes a selected tree node. 
     void NetworkingFrame::removeTreeNode(wxCommandEvent& event)
     {
         wxTreeItemId selectedItem = m_treeCtrl2->GetSelection();
@@ -126,10 +126,11 @@ chat history if not already.
             wxMessageBox("Please select a valid node to remove.", "Invalid Selection", wxOK | wxICON_ERROR);
         }
     }
-
+    // This function attempts to make a connection as a client. 
     void NetworkingFrame::makeConnection(wxCommandEvent& event)
     {
         closeConnection();
+        // We attempt to get the selected endpoint and store the results in a structured class. 
         connectionInfo serverPortInfo = NetworkingFrame::getSelectedTreeNode();
         if (serverPortInfo.ipPortString.IsEmpty()) {
             m_chatHistory->AppendText("Select a node or valid IPv4 address.\n");
@@ -140,8 +141,9 @@ chat history if not already.
             return;
         }
         m_chatHistory->AppendText("Attempting to connect to: " + serverPortInfo.ipPortString + "\n");
+        // The directory is set.
         fileManip.setRoom(serverPortInfo.ipPortString.ToStdString());
-
+        // Threads are used to prevent the program from crashing. 
         networkThread = std::thread([this, serverPortInfo]() {
             try {
                 boost::asio::ip::tcp::resolver resolver(io_context);

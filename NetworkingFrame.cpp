@@ -13,6 +13,9 @@ NetworkingFrame::NetworkingFrame( wxWindow* parent )
 :
 Frame( parent )
 {
+    /* This constructor block runs when the object is created. The functions written in this C++ file 
+    are linked to events occurring on the widgets. (wxEVT_TREE_SEL_CHANGED, wxEVT_BUTTON, wxEVT_TREE_ITEM_MENU) 
+    */
 
     m_treeCtrl2->AddRoot("Connections");
     m_addConnection->Bind(wxEVT_BUTTON, &NetworkingFrame::addTreeNode, this);
@@ -25,13 +28,13 @@ Frame( parent )
     }
 
     m_disconnectButton->Bind(wxEVT_BUTTON, &NetworkingFrame::disconnectServer, this);
-    localIP = NetworkingFrame::getLocalIPAddress();
-    m_chatTarget->SetValue("IP:" + localIP + ":8080");
+    localIP = NetworkingFrame::getLocalIPAddress(); 
+    m_chatTarget->SetValue("IP:" + localIP + ":8080"); // Your local IP is revealed.
     m_Send->Bind(wxEVT_BUTTON, &NetworkingFrame::sendMessage, this);
 
-    sockets.reserve(64); 
+    sockets.reserve(64); // reserves 64 seats on the vector. 
 
-    //populateTreeFromSaveFiles();
+    populateTreeFromSaveFiles(); // this function populates the selection tree with past connections.
 
 
 }

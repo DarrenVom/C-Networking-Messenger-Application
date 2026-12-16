@@ -205,20 +205,24 @@ chat history if not already.
 // Starts the hostServer function.
 void NetworkingFrame::hostServer(wxCommandEvent& event)
 {
-
+    // Starts the closeConnection method before hosting. 
     closeConnection();
+    // Creates an object of class connectionInfo and stores important networking information from the getSelectedTreeNode method. 
     connectionInfo serverPortInfo = NetworkingFrame::getSelectedTreeNode();
-    
+    // If the object has empty ipPortString, it gathers the information from the getLocalIPAddress method that returns the local IP address.
     if (serverPortInfo.ipPortString.IsEmpty()) {
         serverPortInfo.ipAddress = wxString(NetworkingFrame::getLocalIPAddress());
+        // The port is autmatically assigned 8080. 
         serverPortInfo.port = long(8080);
+        // combines both IP and Port into one string seperated by ':' character
         serverPortInfo.ipPortString = serverPortInfo.ipAddress + wxString(":8080");
         m_chatHistory->AppendText("Hosting local IP address\n");
     } else {
         m_chatHistory->AppendText("Attempting to host: " + serverPortInfo.ipPortString + "\n");
     }
-
+    // sets the CWD of fileManip to the file related to the IP and Port located in the serverPortInfo object. 
     fileManip.setRoom(serverPortInfo.ipPortString.ToStdString());
+    // assigns a lambda to a thread in networkThread with access to the serverPortInfo object. 
     networkThread = std::thread([this, serverPortInfo]() {
         try {
             tcp::endpoint endpoint(tcp::v4(), serverPortInfo.port);

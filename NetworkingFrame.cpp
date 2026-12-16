@@ -159,7 +159,7 @@ chat history if not already.
                 // This means that pointer management is safer and automatically managed. 
                 // make_shared makes it so that it is thread safe. Shared_ptr shares ownership of an object and keeps a reference count.
                 auto newSocket = std::make_shared<tcp::socket>(io_context);
-                // Allows the connection to be set. NewSocket is basically the telephone, and endpoints is the phone number.
+                // Allows the connection to be set. NewSocket is basically the telephone. Endpoints is the phone number.
                 // A socket is a software endpoint that lets two programs communicate over a network. 
                 boost::asio::connect(*newSocket, endpoints);
 
@@ -184,10 +184,10 @@ chat history if not already.
                     this->Layout();
             
                 });
-
+                // Starts the receiveLoop function 
                 receiveLoop(*newSocket);
             }
-            catch (std::exception& e)
+            catch (std::exception& e) // catches the error and appends the result to m_chatHistory and makes changes to the GUI. 
             {
                 std::string err = e.what();
                 CallAfter([this, err]() {
@@ -195,14 +195,14 @@ chat history if not already.
                     m_connectButton->Show();
                     if (auto* hostButton = findHostButton(this)) hostButton->Show();
                     m_disconnectButton->Hide();
-                    this->Layout();
+                    this->Layout(); // updates and recalculates the positions and sizes of child managed by a sizer. 
                 });
             }
         });
             
 
     }
-    
+// Starts the hostServer function.
 void NetworkingFrame::hostServer(wxCommandEvent& event)
 {
 

@@ -225,10 +225,14 @@ void NetworkingFrame::hostServer(wxCommandEvent& event)
     // assigns a lambda to a thread in networkThread with access to the serverPortInfo object. 
     networkThread = std::thread([this, serverPortInfo]() {
         try {
+            //creates a endpoint object with internet protocol version 4. 
             tcp::endpoint endpoint(tcp::v4(), serverPortInfo.port);
+            // an acceptor object is made to listen and accept incoming network connections from clients. 
+            // std::make_unique makes ownership of the smart pointer exclusive meaning that the pointer cannot be copied, but ownership could be transfered. 
             acceptor = std::make_unique<tcp::acceptor>(io_context, endpoint);
 
-
+            // Makes updates to the graphical user interface; hiding the connect and host buttons and displaying the disconnect button.
+            // m_chatHistory box is updated with new information indicating that the user is hosting on the selected IP and port. 
             CallAfter([this, serverPortInfo]() {
                 //host
                 m_connectButton->Hide();
@@ -239,13 +243,18 @@ void NetworkingFrame::hostServer(wxCommandEvent& event)
                 m_chatHistory->AppendText("Hosting on IP: " + serverPortInfo.ipPortString + "\n");
             });
 
+            // A conditional while loop that checks if acceptor is open. 
+            // If open, new sockets are made for every client that joins. 
             while(acceptor && acceptor->is_open()) {
+                // ownership of this smart pointer is shared, meaning that the socket can be copied or accessed among threads. 
                 auto newSocket = std::make_shared<tcp::socket>(io_context);
                 acceptor->accept(*newSocket);
                 std::shared_ptr<tcp::socket> targetSlot = nullptr;
                 {
+                    // Mutex is created with std::lock_guard wrapper to manage the mutex. 
                     std::lock_guard<std::mutex> lock(socketsMutex);
                     for (auto& existing : sockets) {
+                        // If the socket is not open, then any new socket or two-way connection is placed in the empty sockets place. 
                         if(!existing or !existing->is_open()) {
                             existing = newSocket;
                             targetSlot = existing;
@@ -253,21 +262,25 @@ void NetworkingFrame::hostServer(wxCommandEvent& event)
 
                         }
                     }
+                    // If targetSlot is nullptr and the size of sockets vector is less than 64, newSocket is added in the sockets vector. 
                     if (!targetSlot && sockets.size() < 64) {
                             sockets.push_back(newSocket);
+                            // targetSlot is assigned a reference to the last element in the sockets vector. 
                             targetSlot = sockets.back();
                     }
                 }
-
+                    // If targetSlot is not a nullptr, m_chatHistory is updated with the following new text.
+                  
                     if(targetSlot) {
                         CallAfter([this]() {
                             m_chatHistory->AppendText("A Client has connected!\n");
                         });
-                    
+                        // the thread is assigned a lambda to start the receiveLoop function with a pointer to targetSlot
                         std::thread([this, targetSlot]() {
                             receiveLoop(*targetSlot);
 
-                        }).detach();
+                        }).detach(); // the main program continues and forgets about the thread, not keeping track of it. The operating system takes over managing the thread until it finishes.
+                        // the memory is cleaned up by the operating system when the task is finished. 
                     
                     }
         
